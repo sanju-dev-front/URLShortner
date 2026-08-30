@@ -25,12 +25,16 @@ function checkForAuthentication(req, res, next) {
     next();
 }
 
-function restricttologgedinuseronly(req, res, next) {
-    if (!req.user) {
-        return res.status(401).json({ error: 'Unauthorized' });
+function restrictTo(roles) {
+    return (req, res, next) => {
+        if (!req.user ) {
+            return res.redirect('/login');
+        }
+        if(!roles.includes(req.user.role)) {
+            return res.end('Access denied');
+        }
+        next();
     }
-
-    next();
 }
 
-module.exports = { checkForAuthentication, restricttologgedinuseronly };
+module.exports = { checkForAuthentication, restrictTo };

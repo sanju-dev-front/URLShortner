@@ -2,11 +2,13 @@ const express=require('express');
 const path=require('path');
 const cookieParser=require('cookie-parser');
 
+// Import routes
 const urlRoutes=require('./routes/url');
 const userRoute=require('./routes/user');
 const staticRouter=require('./routes/staticRouter');
+
 const { connectDB } = require('./connect');
-const { checkForAuthentication, restricttologgedinuseronly } = require('./middleware/auth');
+const { checkForAuthentication, restrictTo } = require('./middleware/auth');
 
 const app=express();
 
@@ -15,7 +17,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(checkForAuthentication);
 
-app.use('/url', restricttologgedinuseronly, urlRoutes);
+// routes
+app.use('/url', restrictTo(['NORMAL', 'ADMIN']), urlRoutes);
 app.use('/', staticRouter);
 app.use('/user', userRoute );
 

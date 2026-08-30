@@ -10,6 +10,11 @@ type:String,
 required:true,
 unique:true
 },
+role:{
+    type:String,
+    default:'NORMAL',
+    required:true
+},
 password:{
     type:String,
     required:true
