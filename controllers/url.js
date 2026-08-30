@@ -9,7 +9,8 @@ const shortId = nanoid(8);
 await URL.create({
     shortId,
     redirectUrl: req.body.url,
-    visitHistory: []
+    visitHistory: [],
+    createdBy: req.user._id
 })
 res.json({shortId});
 }

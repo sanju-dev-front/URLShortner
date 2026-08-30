@@ -1,12 +1,27 @@
-const sessionIdToUserMap = new Map();
+const jwt = require('jsonwebtoken');
+const secretKey = 'your-secret-key';
 
-function setUser(id, user) {    
-    sessionIdToUserMap.set(id, user);
+function setUser(user) {
+    const payload = {
+        _id: user._id,
+        email: user.email,
+        name: user.name,
+    };
+
+    return jwt.sign(payload, secretKey);
 }
 
-function getUser(id) {  
-   return  sessionIdToUserMap.get(id);
+function getUser(token) {
+    if (!token) {
+        return null;
+    }
 
+    try {
+        return jwt.verify(token, secretKey);
+    } catch (error) {
+        console.error('Error decoding token:', error);
+        return null;
+    }
 }
 
 module.exports = { setUser, getUser };

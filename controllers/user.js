@@ -21,11 +21,11 @@ const handleUserLogin=async (req,res)=>{
     if (existingUser.password !== password) {
         return res.render('login', { error: 'Invalid email or password' });
     }
-    const sessionId=uuidv4();
+  
 
     const result = await URL.find({ userId: existingUser._id });
-    setUser(sessionId, existingUser);
-    res.cookie('uid', sessionId);
+    const token = setUser(existingUser); // Log the generated token
+    res.cookie('uid', token);
     return res.redirect('/');
 }
 module.exports = { handleUserSignUp, handleUserLogin };

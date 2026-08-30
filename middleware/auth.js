@@ -1,23 +1,36 @@
 const { getUser } = require('../service/auth');
 
-async function restricttologgedinuseronly(req, res, next) {
-    const sessionId = req.cookies?.uid;  
-    if (!sessionId) {
-        return unauthenticatedResponse(req, res);
+function getTokenFromRequest(req) {
+    const authorizationHeaderValue = req.headers['authorization'];
+    if (authorizationHeaderValue && authorizationHeaderValue.startsWith('Bearer ')) {
+        return authorizationHeaderValue.split('Bearer ')[1].trim();
     }
-   const user= getUser(sessionId);
-    if (!user) {
-        return unauthenticatedResponse(req, res);
+
+    if (req.cookies && req.cookies.uid) {
+        return req.cookies.uid;
     }
+
+    return null;
+}
+
+function checkForAuthentication(req, res, next) {
+    req.user = null;
+    const token = getTokenFromRequest(req);
+    if (!token) return next();
+
+    const user = getUser(token);
+    if (!user) return next();
+
     req.user = user;
     next();
 }
 
-function unauthenticatedResponse(req, res) {
-    if (req.method === 'GET') {
-        return res.redirect('/login');
+function restricttologgedinuseronly(req, res, next) {
+    if (!req.user) {
+        return res.status(401).json({ error: 'Unauthorized' });
     }
-    return res.status(401).json({ error: 'Please log in first' });
+
+    next();
 }
 
-module.exports = { restricttologgedinuseronly };
+module.exports = { checkForAuthentication, restricttologgedinuseronly };
